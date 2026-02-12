@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English777 - 영어 학습</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+
+        /* Navigation */
+        nav { background: #1e293b; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #3b82f6; position: sticky; top: 0; z-index: 100; }
+        nav h1 { font-size: 1.5rem; color: #3b82f6; }
+        nav h1 span { color: #f59e0b; }
+        .nav-links { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .nav-links button { background: none; border: 1px solid #475569; color: #94a3b8; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.3s; }
+        .nav-links button:hover, .nav-links button.active { background: #3b82f6; color: white; border-color: #3b82f6; }
+
+        /* Main */
+        main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card { background: #1e293b; border-radius: 16px; padding: 2rem; margin-bottom: 1.5rem; border: 1px solid #334155; }
+        .card h2 { color: #3b82f6; margin-bottom: 1rem; font-size: 1.4rem; }
+        .card h3 { color: #f59e0b; margin-bottom: 0.5rem; }
+
+        /* Flashcard */
+        .flashcard-container { perspective: 1000px; margin: 2rem auto; max-width: 500px; }
+        .flashcard { width: 100%; height: 250px; position: relative; cursor: pointer; transform-style: preserve-3d; transition: transform 0.6s; }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; text-align: center; }
+        .flashcard-front { background: linear-gradient(135deg, #1e40af, #3b82f6); }
+        .flashcard-back { background: linear-gradient(135deg, #b45309, #f59e0b); transform: rotateY(180deg); color: #1e293b; }
+        .flashcard-front .word { font-size: 2.2rem; font-weight: bold; }
+        .flashcard-front .phonetic { font-size: 1rem; color: #93c5fd; margin-top: 0.5rem; }
+        .flashcard-back .meaning { font-size: 1.5rem; font-weight: bold; }
+        .flashcard-back .example { font-size: 0.95rem; margin-top: 1rem; font-style: italic; }
+        .card-nav { display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+        .card-nav button { padding: 0.7rem 1.5rem; border-radius: 10px; border: none; cursor: pointer; font-size: 1rem; font-weight: bold; transition: all 0.3s; }
+        .btn-prev { background: #475569; color: white; }
+        .btn-next { background: #3b82f6; color: white; }
+        .btn-prev:hover { background: #64748b; }
+        .btn-next:hover { background: #2563eb; }
+        .progress { text-align: center; color: #94a3b8; margin-top: 0.5rem; }
+
+        /* Quiz */
+        .quiz-question { font-size: 1.2rem; margin-bottom: 1.5rem; line-height: 1.6; }
+        .quiz-question .blank { color: #f59e0b; font-weight: bold; border-bottom: 2px dashed #f59e0b; padding: 0 4px; }
+        .quiz-options { display: grid; gap: 0.8rem; }
+        .quiz-option { padding: 1rem; background: #0f172a; border: 2px solid #334155; border-radius: 10px; cursor: pointer; transition: all 0.3s; font-size: 1rem; text-align: left; color: #e2e8f0; }
+        .quiz-option:hover { border-color: #3b82f6; background: #1a2332; }
+        .quiz-option.correct { border-color: #22c55e; background: #052e16; color: #4ade80; }
+        .quiz-option.wrong { border-color: #ef4444; background: #350a0a; color: #f87171; }
+        .quiz-score { text-align: center; padding: 2rem; }
+        .quiz-score .score-num { font-size: 3rem; color: #3b82f6; font-weight: bold; }
+        .quiz-btn { background: #3b82f6; color: white; border: none; padding: 0.8rem 2rem; border-radius: 10px; cursor: pointer; font-size: 1rem; margin-top: 1rem; }
+        .quiz-btn:hover { background: #2563eb; }
+
+        /* Expressions */
+        .expression-item { padding: 1.2rem; background: #0f172a; border-radius: 10px; margin-bottom: 0.8rem; border-left: 4px solid #3b82f6; }
+        .expression-item .en { font-size: 1.1rem; font-weight: bold; color: #e2e8f0; }
+        .expression-item .ko { color: #94a3b8; margin-top: 0.3rem; }
+        .expression-item .usage { color: #67e8f9; font-style: italic; margin-top: 0.5rem; font-size: 0.9rem; }
+        .category-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .category-tabs button { padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid #475569; background: none; color: #94a3b8; cursor: pointer; font-size: 0.85rem; transition: all 0.3s; }
+        .category-tabs button:hover, .category-tabs button.active { background: #f59e0b; color: #1e293b; border-color: #f59e0b; }
+
+        /* Grammar */
+        .grammar-rule { margin-bottom: 1rem; }
+        .grammar-rule .rule-title { color: #f59e0b; font-weight: bold; font-size: 1.1rem; }
+        .grammar-rule .rule-desc { color: #cbd5e1; margin: 0.5rem 0; line-height: 1.6; }
+        .example-box { background: #0f172a; padding: 1rem; border-radius: 8px; margin: 0.5rem 0; border-left: 3px solid #22c55e; }
+        .example-box .correct-ex { color: #4ade80; }
+        .example-box .wrong-ex { color: #f87171; text-decoration: line-through; }
+
+        /* Typing */
+        .typing-area { margin-top: 1rem; }
+        .typing-prompt { font-size: 1.2rem; color: #f59e0b; margin-bottom: 1rem; padding: 1rem; background: #0f172a; border-radius: 10px; line-height: 1.8; }
+        .typing-input { width: 100%; padding: 1rem; border-radius: 10px; border: 2px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 1rem; resize: none; min-height: 60px; }
+        .typing-input:focus { outline: none; border-color: #3b82f6; }
+        .typing-result { margin-top: 1rem; padding: 1rem; border-radius: 10px; display: none; }
+        .typing-result.show { display: block; }
+        .typing-result.success { background: #052e16; border: 1px solid #22c55e; }
+        .typing-result.fail { background: #350a0a; border: 1px solid #ef4444; }
+        .check-btn { background: #22c55e; color: white; border: none; padding: 0.7rem 2rem; border-radius: 10px; cursor: pointer; font-size: 1rem; margin-top: 0.8rem; }
+        .check-btn:hover { background: #16a34a; }
+        .skip-btn { background: #475569; color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 10px; cursor: pointer; font-size: 1rem; margin-top: 0.8rem; margin-left: 0.5rem; }
+
+        /* Welcome */
+        .welcome { text-align: center; padding: 3rem 1rem; }
+        .welcome h2 { font-size: 2rem; color: #3b82f6; margin-bottom: 1rem; }
+        .welcome p { color: #94a3b8; font-size: 1.1rem; margin-bottom: 2rem; }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 2rem; }
+        .feature-card { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; cursor: pointer; transition: all 0.3s; text-align: center; }
+        .feature-card:hover { border-color: #3b82f6; transform: translateY(-4px); }
+        .feature-card .icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+        .feature-card h3 { color: #e2e8f0; margin-bottom: 0.5rem; }
+        .feature-card p { color: #94a3b8; font-size: 0.85rem; }
+
+        @media (max-width: 600px) {
+            nav { flex-direction: column; gap: 1rem; }
+            .flashcard { height: 220px; }
+            .flashcard-front .word { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <h1>English<span>777</span></h1>
+        <div class="nav-links">
+            <button class="active" onclick="showSection('home')">홈</button>
+            <button onclick="showSection('vocab')">단어장</button>
+            <button onclick="showSection('quiz')">퀴즈</button>
+            <button onclick="showSection('expressions')">표현</button>
+            <button onclick="showSection('grammar')">문법</button>
+            <button onclick="showSection('typing')">받아쓰기</button>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Home -->
+        <div id="home" class="section active">
+            <div class="welcome">
+                <h2>English777에 오신 것을 환영합니다!</h2>
+                <p>매일 조금씩, 영어 실력을 키워보세요.</p>
+                <div class="feature-grid">
+                    <div class="feature-card" onclick="showSection('vocab')">
+                        <div class="icon">📚</div>
+                        <h3>단어장</h3>
+                        <p>플래시카드로 필수 단어 학습</p>
+                    </div>
+                    <div class="feature-card" onclick="showSection('quiz')">
+                        <div class="icon">✏️</div>
+                        <h3>퀴즈</h3>
+                        <p>빈칸 채우기로 실력 테스트</p>
+                    </div>
+                    <div class="feature-card" onclick="showSection('expressions')">
+                        <div class="icon">💬</div>
+                        <h3>일상 표현</h3>
+                        <p>원어민이 자주 쓰는 표현</p>
+                    </div>
+                    <div class="feature-card" onclick="showSection('grammar')">
+                        <div class="icon">📖</div>
+                        <h3>문법</h3>
+                        <p>핵심 영문법 정리</p>
+                    </div>
+                    <div class="feature-card" onclick="showSection('typing')">
+                        <div class="icon">⌨️</div>
+                        <h3>받아쓰기</h3>
+                        <p>문장을 직접 타이핑하며 연습</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vocabulary Flashcards -->
+        <div id="vocab" class="section">
+            <div class="card">
+                <h2>단어 플래시카드</h2>
+                <p style="color:#94a3b8; margin-bottom:1rem;">카드를 클릭하면 뜻이 보입니다</p>
+                <div class="flashcard-container">
+                    <div class="flashcard" id="flashcard" onclick="flipCard()">
+                        <div class="flashcard-front">
+                            <div class="word" id="fc-word"></div>
+                            <div class="phonetic" id="fc-phonetic"></div>
+                        </div>
+                        <div class="flashcard-back">
+                            <div class="meaning" id="fc-meaning"></div>
+                            <div class="example" id="fc-example"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-nav">
+                    <button class="btn-prev" onclick="prevCard()">◀ 이전</button>
+                    <button class="btn-next" onclick="nextCard()">다음 ▶</button>
+                </div>
+                <div class="progress" id="card-progress"></div>
+            </div>
+        </div>
+
+        <!-- Quiz -->
+        <div id="quiz" class="section">
+            <div class="card">
+                <h2>영어 퀴즈</h2>
+                <div id="quiz-container">
+                    <div id="quiz-progress" class="progress" style="margin-bottom:1rem;"></div>
+                    <div class="quiz-question" id="quiz-question"></div>
+                    <div class="quiz-options" id="quiz-options"></div>
+                </div>
+                <div id="quiz-result" class="quiz-score" style="display:none;">
+                    <p style="color:#94a3b8;">최종 점수</p>
+                    <div class="score-num" id="final-score"></div>
+                    <button class="quiz-btn" onclick="startQuiz()">다시 풀기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expressions -->
+        <div id="expressions" class="section">
+            <div class="card">
+                <h2>일상 영어 표현</h2>
+                <div class="category-tabs" id="expr-tabs"></div>
+                <div id="expr-list"></div>
+            </div>
+        </div>
+
+        <!-- Grammar -->
+        <div id="grammar" class="section">
+            <div class="card">
+                <h2>핵심 영문법</h2>
+                <div id="grammar-content"></div>
+            </div>
+        </div>
+
+        <!-- Typing Practice -->
+        <div id="typing" class="section">
+            <div class="card">
+                <h2>받아쓰기 연습</h2>
+                <p style="color:#94a3b8; margin-bottom:1rem;">한국어 뜻을 보고 영어 문장을 입력하세요</p>
+                <div class="typing-area">
+                    <div class="typing-prompt" id="typing-prompt"></div>
+                    <input type="text" class="typing-input" id="typing-input" placeholder="영어 문장을 입력하세요..." onkeydown="if(event.key==='Enter')checkTyping()">
+                    <div>
+                        <button class="check-btn" onclick="checkTyping()">확인</button>
+                        <button class="skip-btn" onclick="nextTyping()">건너뛰기</button>
+                    </div>
+                    <div class="typing-result" id="typing-result"></div>
+                    <div class="progress" id="typing-progress" style="margin-top:1rem;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ===== DATA =====
+        const vocabData = [
+            { word: "accomplish", phonetic: "/əˈkɑːmplɪʃ/", meaning: "성취하다, 달성하다", example: "She accomplished her goal of running a marathon." },
+            { word: "benefit", phonetic: "/ˈbenɪfɪt/", meaning: "이익, 혜택; 이롭다", example: "Exercise benefits both your body and mind." },
+            { word: "consequence", phonetic: "/ˈkɑːnsɪkwens/", meaning: "결과, 영향", example: "Every action has a consequence." },
+            { word: "determine", phonetic: "/dɪˈtɜːrmɪn/", meaning: "결정하다, 알아내다", example: "We need to determine the cause of the problem." },
+            { word: "essential", phonetic: "/ɪˈsenʃəl/", meaning: "필수적인, 본질적인", example: "Water is essential for life." },
+            { word: "fluent", phonetic: "/ˈfluːənt/", meaning: "유창한", example: "She is fluent in three languages." },
+            { word: "generous", phonetic: "/ˈdʒenərəs/", meaning: "관대한, 넉넉한", example: "He made a generous donation to the charity." },
+            { word: "hesitate", phonetic: "/ˈhezɪteɪt/", meaning: "망설이다, 주저하다", example: "Don't hesitate to ask for help." },
+            { word: "incredible", phonetic: "/ɪnˈkredəbl/", meaning: "믿을 수 없는, 놀라운", example: "The view from the mountain was incredible." },
+            { word: "justify", phonetic: "/ˈdʒʌstɪfaɪ/", meaning: "정당화하다", example: "How can you justify such behavior?" },
+            { word: "knowledge", phonetic: "/ˈnɑːlɪdʒ/", meaning: "지식, 앎", example: "Knowledge is power." },
+            { word: "magnificent", phonetic: "/mæɡˈnɪfɪsnt/", meaning: "장엄한, 훌륭한", example: "The palace was truly magnificent." },
+            { word: "negotiate", phonetic: "/nɪˈɡoʊʃieɪt/", meaning: "협상하다", example: "They negotiated a fair deal." },
+            { word: "opportunity", phonetic: "/ˌɑːpərˈtuːnəti/", meaning: "기회", example: "This is a great opportunity to learn." },
+            { word: "perspective", phonetic: "/pərˈspektɪv/", meaning: "관점, 시각", example: "Try to see it from a different perspective." },
+            { word: "recognize", phonetic: "/ˈrekəɡnaɪz/", meaning: "인식하다, 알아보다", example: "I didn't recognize you with your new haircut." },
+            { word: "sufficient", phonetic: "/səˈfɪʃənt/", meaning: "충분한", example: "Is this sufficient for your needs?" },
+            { word: "thorough", phonetic: "/ˈθɜːroʊ/", meaning: "철저한, 꼼꼼한", example: "She did a thorough review of the document." },
+            { word: "undertake", phonetic: "/ˌʌndərˈteɪk/", meaning: "착수하다, 맡다", example: "He undertook the difficult task." },
+            { word: "vulnerable", phonetic: "/ˈvʌlnərəbl/", meaning: "취약한, 연약한", example: "Children are more vulnerable to illness." }
+        ];
+
+        const quizData = [
+            { question: "I need to ___ my English skills for the job interview.", options: ["improve", "improvise", "impress", "import"], answer: 0 },
+            { question: "She ___ to the meeting because of the heavy traffic.", options: ["was early", "was late", "was absent", "was ready"], answer: 1 },
+            { question: "Could you ___ me a favor?", options: ["make", "do", "give", "take"], answer: 1 },
+            { question: "He is ___ of solving complex math problems.", options: ["capable", "ability", "possible", "enable"], answer: 0 },
+            { question: "We should ___ advantage of this opportunity.", options: ["make", "get", "take", "have"], answer: 2 },
+            { question: "The movie was so boring that I fell ___.", options: ["asleep", "sleeping", "sleep", "sleepy"], answer: 0 },
+            { question: "I'm looking ___ to seeing you again.", options: ["up", "forward", "ahead", "after"], answer: 1 },
+            { question: "She ___ been studying English for five years.", options: ["have", "has", "had", "is"], answer: 1 },
+            { question: "If I ___ you, I would accept the offer.", options: ["am", "was", "were", "be"], answer: 2 },
+            { question: "The report needs to be ___ by Friday.", options: ["complete", "completed", "completing", "completion"], answer: 1 }
+        ];
+
+        const expressionData = {
+            "인사/소개": [
+                { en: "Nice to meet you.", ko: "만나서 반갑습니다.", usage: "처음 만났을 때 사용" },
+                { en: "How's it going?", ko: "어떻게 지내?", usage: "친한 사이에서 안부를 물을 때" },
+                { en: "What do you do for a living?", ko: "직업이 뭐예요?", usage: "상대방의 직업을 물을 때" },
+                { en: "Long time no see!", ko: "오랜만이야!", usage: "오랫동안 못 본 사람을 만났을 때" },
+                { en: "Please call me ~.", ko: "~라고 불러주세요.", usage: "자신의 이름/별명을 알려줄 때" }
+            ],
+            "일상생활": [
+                { en: "I'm running late.", ko: "나 늦고 있어.", usage: "약속에 늦을 때" },
+                { en: "It's on me.", ko: "내가 살게.", usage: "자신이 비용을 지불할 때" },
+                { en: "Let's call it a day.", ko: "오늘은 여기까지 하자.", usage: "하루 일을 마칠 때" },
+                { en: "I'm on my way.", ko: "지금 가는 중이야.", usage: "이동 중일 때" },
+                { en: "Make yourself at home.", ko: "편하게 있어.", usage: "손님에게 편하게 하라고 할 때" }
+            ],
+            "의견/감정": [
+                { en: "I couldn't agree more.", ko: "완전히 동의해.", usage: "강하게 동의할 때" },
+                { en: "That makes sense.", ko: "그거 말이 되네.", usage: "상대의 말에 납득할 때" },
+                { en: "I'm so proud of you.", ko: "정말 자랑스러워.", usage: "상대를 칭찬할 때" },
+                { en: "It's not a big deal.", ko: "별거 아니야.", usage: "대수롭지 않다고 할 때" },
+                { en: "I have mixed feelings about it.", ko: "그것에 대해 복잡한 기분이야.", usage: "복잡한 감정을 표현할 때" }
+            ],
+            "비즈니스": [
+                { en: "I'd like to schedule a meeting.", ko: "회의 일정을 잡고 싶습니다.", usage: "회의를 요청할 때" },
+                { en: "Let me get back to you on that.", ko: "그 건은 다시 연락드리겠습니다.", usage: "답변을 나중에 할 때" },
+                { en: "Could you elaborate on that?", ko: "좀 더 자세히 설명해 주시겠어요?", usage: "추가 설명을 요청할 때" },
+                { en: "We're on the same page.", ko: "우리 같은 생각이네요.", usage: "의견이 일치할 때" },
+                { en: "Let's wrap this up.", ko: "마무리합시다.", usage: "회의/대화를 마칠 때" }
+            ]
+        };
+
+        const grammarData = [
+            {
+                title: "현재완료 (Present Perfect)",
+                desc: "과거에 시작해서 현재까지 영향을 미치는 동작이나 상태를 표현합니다. <b>have/has + 과거분사</b>",
+                correct: "I have lived in Seoul for 10 years. (나는 서울에 10년째 살고 있다.)",
+                wrong: "I live in Seoul for 10 years."
+            },
+            {
+                title: "가정법 과거 (Second Conditional)",
+                desc: "현재 사실과 반대되는 가정을 할 때 사용합니다. <b>If + 주어 + 과거형, 주어 + would + 동사원형</b>",
+                correct: "If I were rich, I would travel the world. (내가 부자라면, 세계를 여행할 텐데.)",
+                wrong: "If I am rich, I would travel the world."
+            },
+            {
+                title: "관계대명사 (Relative Pronouns)",
+                desc: "두 문장을 연결하며 앞의 명사를 수식합니다. 사람: <b>who/whom</b>, 사물: <b>which</b>, 둘 다: <b>that</b>",
+                correct: "The book that I read was interesting. (내가 읽은 그 책은 재미있었다.)",
+                wrong: "The book who I read was interesting."
+            },
+            {
+                title: "수동태 (Passive Voice)",
+                desc: "행위의 대상을 주어로 놓을 때 사용합니다. <b>be동사 + 과거분사</b>",
+                correct: "The cake was made by my mother. (그 케이크는 엄마가 만드셨다.)",
+                wrong: "The cake made by my mother."
+            },
+            {
+                title: "비교급과 최상급 (Comparatives & Superlatives)",
+                desc: "두 대상을 비교하거나 여럿 중 최고를 표현합니다. <b>-er/more ~ than</b> (비교급), <b>the -est/most ~</b> (최상급)",
+                correct: "She is taller than her brother. / She is the tallest in her class.",
+                wrong: "She is more taller than her brother."
+            },
+            {
+                title: "to부정사 vs 동명사 (Infinitive vs Gerund)",
+                desc: "동사 뒤에 to+동사원형 또는 -ing형이 올 수 있으며, 동사에 따라 다릅니다.",
+                correct: "I enjoy reading books. / I want to read books.",
+                wrong: "I enjoy to read books."
+            }
+        ];
+
+        const typingSentences = [
+            { ko: "나는 매일 영어를 공부한다.", en: "I study English every day." },
+            { ko: "그녀는 3개 국어를 유창하게 한다.", en: "She is fluent in three languages." },
+            { ko: "연습이 완벽을 만든다.", en: "Practice makes perfect." },
+            { ko: "도움을 요청하는 것을 망설이지 마세요.", en: "Don't hesitate to ask for help." },
+            { ko: "물은 생명에 필수적이다.", en: "Water is essential for life." },
+            { ko: "지식은 힘이다.", en: "Knowledge is power." },
+            { ko: "나는 너를 다시 만나기를 기대한다.", en: "I look forward to seeing you again." },
+            { ko: "그 영화는 정말 놀라웠다.", en: "The movie was truly incredible." },
+            { ko: "다른 관점에서 보려고 해봐.", en: "Try to see it from a different perspective." },
+            { ko: "모든 행동에는 결과가 있다.", en: "Every action has a consequence." },
+            { ko: "이것은 배울 좋은 기회다.", en: "This is a great opportunity to learn." },
+            { ko: "편하게 있어.", en: "Make yourself at home." }
+        ];
+
+        // ===== STATE =====
+        let currentCard = 0;
+        let currentQuiz = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+        let currentTyping = 0;
+        let typingScore = 0;
+
+        // ===== NAVIGATION =====
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+            const labels = { home: '홈', vocab: '단어장', quiz: '퀴즈', expressions: '표현', grammar: '문법', typing: '받아쓰기' };
+            document.querySelectorAll('.nav-links button').forEach(b => {
+                if (b.textContent === labels[id]) b.classList.add('active');
+            });
+            if (id === 'vocab') loadCard();
+            if (id === 'quiz') startQuiz();
+            if (id === 'expressions') loadExpressions('인사/소개');
+            if (id === 'grammar') loadGrammar();
+            if (id === 'typing') loadTyping();
+        }
+
+        // ===== FLASHCARDS =====
+        function loadCard() {
+            const c = vocabData[currentCard];
+            document.getElementById('fc-word').textContent = c.word;
+            document.getElementById('fc-phonetic').textContent = c.phonetic;
+            document.getElementById('fc-meaning').textContent = c.meaning;
+            document.getElementById('fc-example').textContent = c.example;
+            document.getElementById('flashcard').classList.remove('flipped');
+            document.getElementById('card-progress').textContent = `${currentCard + 1} / ${vocabData.length}`;
+        }
+        function flipCard() { document.getElementById('flashcard').classList.toggle('flipped'); }
+        function nextCard() { currentCard = (currentCard + 1) % vocabData.length; loadCard(); }
+        function prevCard() { currentCard = (currentCard - 1 + vocabData.length) % vocabData.length; loadCard(); }
+
+        // ===== QUIZ =====
+        function startQuiz() {
+            currentQuiz = 0; quizScore = 0;
+            document.getElementById('quiz-container').style.display = 'block';
+            document.getElementById('quiz-result').style.display = 'none';
+            loadQuiz();
+        }
+        function loadQuiz() {
+            quizAnswered = false;
+            const q = quizData[currentQuiz];
+            document.getElementById('quiz-progress').textContent = `문제 ${currentQuiz + 1} / ${quizData.length}`;
+            document.getElementById('quiz-question').innerHTML = q.question.replace('___', '<span class="blank">______</span>');
+            const opts = document.getElementById('quiz-options');
+            opts.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.textContent = opt;
+                btn.onclick = () => selectAnswer(i);
+                opts.appendChild(btn);
+            });
+        }
+        function selectAnswer(idx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const q = quizData[currentQuiz];
+            const btns = document.querySelectorAll('.quiz-option');
+            btns[q.answer].classList.add('correct');
+            if (idx === q.answer) { quizScore++; }
+            else { btns[idx].classList.add('wrong'); }
+            setTimeout(() => {
+                currentQuiz++;
+                if (currentQuiz < quizData.length) loadQuiz();
+                else showQuizResult();
+            }, 1200);
+        }
+        function showQuizResult() {
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('quiz-result').style.display = 'block';
+            document.getElementById('final-score').textContent = `${quizScore} / ${quizData.length}`;
+        }
+
+        // ===== EXPRESSIONS =====
+        function loadExpressions(cat) {
+            const tabs = document.getElementById('expr-tabs');
+            tabs.innerHTML = '';
+            Object.keys(expressionData).forEach(c => {
+                const btn = document.createElement('button');
+                btn.textContent = c;
+                btn.className = c === cat ? 'active' : '';
+                btn.onclick = () => loadExpressions(c);
+                tabs.appendChild(btn);
+            });
+            const list = document.getElementById('expr-list');
+            list.innerHTML = '';
+            expressionData[cat].forEach(e => {
+                list.innerHTML += `<div class="expression-item">
+                    <div class="en">${e.en}</div>
+                    <div class="ko">${e.ko}</div>
+                    <div class="usage">${e.usage}</div>
+                </div>`;
+            });
+        }
+
+        // ===== GRAMMAR =====
+        function loadGrammar() {
+            const cont = document.getElementById('grammar-content');
+            cont.innerHTML = '';
+            grammarData.forEach(g => {
+                cont.innerHTML += `<div class="grammar-rule">
+                    <div class="rule-title">${g.title}</div>
+                    <div class="rule-desc">${g.desc}</div>
+                    <div class="example-box">
+                        <div class="correct-ex">&#10003; ${g.correct}</div>
+                        <div class="wrong-ex">&#10007; ${g.wrong}</div>
+                    </div>
+                </div><br>`;
+            });
+        }
+
+        // ===== TYPING =====
+        function loadTyping() {
+            currentTyping = 0; typingScore = 0;
+            showTypingSentence();
+        }
+        function showTypingSentence() {
+            const s = typingSentences[currentTyping];
+            document.getElementById('typing-prompt').innerHTML = `<strong>한국어:</strong> ${s.ko}`;
+            document.getElementById('typing-input').value = '';
+            document.getElementById('typing-result').className = 'typing-result';
+            document.getElementById('typing-result').innerHTML = '';
+            document.getElementById('typing-progress').textContent = `${currentTyping + 1} / ${typingSentences.length}`;
+            document.getElementById('typing-input').focus();
+        }
+        function checkTyping() {
+            const input = document.getElementById('typing-input').value.trim();
+            if (!input) return;
+            const s = typingSentences[currentTyping];
+            const result = document.getElementById('typing-result');
+            if (input.toLowerCase() === s.en.toLowerCase()) {
+                typingScore++;
+                result.className = 'typing-result show success';
+                result.innerHTML = `<span style="color:#4ade80;">&#10003; 정답입니다!</span>`;
+            } else {
+                result.className = 'typing-result show fail';
+                result.innerHTML = `<span style="color:#f87171;">&#10007; 오답!</span><br>
+                    <span style="color:#94a3b8;">정답: </span><strong>${s.en}</strong>`;
+            }
+            setTimeout(() => nextTyping(), 2000);
+        }
+        function nextTyping() {
+            currentTyping++;
+            if (currentTyping < typingSentences.length) {
+                showTypingSentence();
+            } else {
+                document.getElementById('typing-prompt').innerHTML = `<strong>완료!</strong> ${typingScore} / ${typingSentences.length} 정답`;
+                document.getElementById('typing-input').style.display = 'none';
+                document.getElementById('typing-result').className = 'typing-result';
+            }
+        }
+
+        // Init
+        loadCard();
+    </script>
+</body>
+</html>

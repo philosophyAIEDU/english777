@@ -3,151 +3,671 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English777 - 영어 학습</title>
+    <title>English777 - 스마트 영어 학습</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.8);
+            --bg-card-hover: rgba(30, 41, 59, 0.9);
+            --border: rgba(99, 102, 241, 0.15);
+            --border-hover: rgba(99, 102, 241, 0.4);
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.25);
+            --gold: #f59e0b;
+            --gold-light: #fbbf24;
+            --green: #10b981;
+            --green-light: #34d399;
+            --red: #ef4444;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 6px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+            --shadow-lg: 0 8px 40px rgba(0,0,0,0.4);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
 
-        /* Navigation */
-        nav { background: #1e293b; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #3b82f6; position: sticky; top: 0; z-index: 100; }
-        nav h1 { font-size: 1.5rem; color: #3b82f6; }
-        nav h1 span { color: #f59e0b; }
-        .nav-links { display: flex; gap: 1rem; flex-wrap: wrap; }
-        .nav-links button { background: none; border: 1px solid #475569; color: #94a3b8; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.3s; }
-        .nav-links button:hover, .nav-links button.active { background: #3b82f6; color: white; border-color: #3b82f6; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
 
-        /* Main */
-        main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
-        .section { display: none; }
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(245, 158, 11, 0.05) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 50%);
+            animation: bgShift 20s ease-in-out infinite alternate;
+            z-index: 0;
+            pointer-events: none;
+        }
+        @keyframes bgShift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-5%, -3%); }
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 14, 26, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+        }
+        .nav-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent), var(--gold));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+        .logo-text span { color: var(--accent-light); }
+
+        .nav-links { display: flex; gap: 4px; }
+        .nav-links button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.5rem 0.9rem;
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            font-family: inherit;
+            transition: var(--transition);
+            position: relative;
+        }
+        .nav-links button:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+        .nav-links button.active {
+            color: var(--accent-light);
+            background: var(--accent-glow);
+        }
+
+        /* ===== MAIN ===== */
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+            position: relative;
+            z-index: 1;
+        }
+        .section { display: none; animation: fadeUp 0.4s ease; }
         .section.active { display: block; }
-        .card { background: #1e293b; border-radius: 16px; padding: 2rem; margin-bottom: 1.5rem; border: 1px solid #334155; }
-        .card h2 { color: #3b82f6; margin-bottom: 1rem; font-size: 1.4rem; }
-        .card h3 { color: #f59e0b; margin-bottom: 0.5rem; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-        /* Flashcard */
-        .flashcard-container { perspective: 1000px; margin: 2rem auto; max-width: 500px; }
-        .flashcard { width: 100%; height: 250px; position: relative; cursor: pointer; transform-style: preserve-3d; transition: transform 0.6s; }
+        /* ===== CARDS ===== */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .card:hover { border-color: var(--border-hover); }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .card-header-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .card-header-icon.blue { background: rgba(99, 102, 241, 0.15); }
+        .card-header-icon.gold { background: rgba(245, 158, 11, 0.15); }
+        .card-header-icon.green { background: rgba(16, 185, 129, 0.15); }
+        .card-header-icon.pink { background: rgba(236, 72, 153, 0.15); }
+        .card-header-text h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+        .card-header-text p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-bar-wrap {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 3px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+        .progress-text {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* ===== FLASHCARD ===== */
+        .flashcard-container { perspective: 1000px; margin: 1.5rem auto; max-width: 520px; }
+        .flashcard {
+            width: 100%;
+            height: 260px;
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
         .flashcard.flipped { transform: rotateY(180deg); }
-        .flashcard-front, .flashcard-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; text-align: center; }
-        .flashcard-front { background: linear-gradient(135deg, #1e40af, #3b82f6); }
-        .flashcard-back { background: linear-gradient(135deg, #b45309, #f59e0b); transform: rotateY(180deg); color: #1e293b; }
-        .flashcard-front .word { font-size: 2.2rem; font-weight: bold; }
-        .flashcard-front .phonetic { font-size: 1rem; color: #93c5fd; margin-top: 0.5rem; }
-        .flashcard-back .meaning { font-size: 1.5rem; font-weight: bold; }
-        .flashcard-back .example { font-size: 0.95rem; margin-top: 1rem; font-style: italic; }
-        .card-nav { display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
-        .card-nav button { padding: 0.7rem 1.5rem; border-radius: 10px; border: none; cursor: pointer; font-size: 1rem; font-weight: bold; transition: all 0.3s; }
-        .btn-prev { background: #475569; color: white; }
-        .btn-next { background: #3b82f6; color: white; }
-        .btn-prev:hover { background: #64748b; }
-        .btn-next:hover { background: #2563eb; }
-        .progress { text-align: center; color: #94a3b8; margin-top: 0.5rem; }
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+        .flashcard-front {
+            background: linear-gradient(135deg, #312e81, #4f46e5, #6366f1);
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3);
+        }
+        .flashcard-front .word { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.5px; }
+        .flashcard-front .phonetic { font-size: 0.95rem; color: rgba(255,255,255,0.6); margin-top: 0.6rem; font-weight: 400; }
+        .flashcard-front .tap-hint {
+            position: absolute;
+            bottom: 1rem;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.35);
+            font-weight: 400;
+        }
+        .flashcard-back {
+            background: linear-gradient(135deg, #78350f, #d97706, #f59e0b);
+            transform: rotateY(180deg);
+            color: #1e293b;
+            box-shadow: 0 8px 32px rgba(245, 158, 11, 0.3);
+        }
+        .flashcard-back .meaning { font-size: 1.5rem; font-weight: 700; }
+        .flashcard-back .example { font-size: 0.9rem; margin-top: 1rem; font-style: italic; opacity: 0.8; line-height: 1.5; }
+        .card-nav { display: flex; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
+        .card-nav button {
+            padding: 0.65rem 1.5rem;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .btn-prev { background: rgba(255,255,255,0.07); color: var(--text-secondary); border: 1px solid var(--border); }
+        .btn-prev:hover { background: rgba(255,255,255,0.12); color: var(--text-primary); }
+        .btn-next { background: var(--accent); color: white; }
+        .btn-next:hover { background: #4f46e5; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,0.4); }
 
-        /* Quiz */
-        .quiz-question { font-size: 1.2rem; margin-bottom: 1.5rem; line-height: 1.6; }
-        .quiz-question .blank { color: #f59e0b; font-weight: bold; border-bottom: 2px dashed #f59e0b; padding: 0 4px; }
-        .quiz-options { display: grid; gap: 0.8rem; }
-        .quiz-option { padding: 1rem; background: #0f172a; border: 2px solid #334155; border-radius: 10px; cursor: pointer; transition: all 0.3s; font-size: 1rem; text-align: left; color: #e2e8f0; }
-        .quiz-option:hover { border-color: #3b82f6; background: #1a2332; }
-        .quiz-option.correct { border-color: #22c55e; background: #052e16; color: #4ade80; }
-        .quiz-option.wrong { border-color: #ef4444; background: #350a0a; color: #f87171; }
-        .quiz-score { text-align: center; padding: 2rem; }
-        .quiz-score .score-num { font-size: 3rem; color: #3b82f6; font-weight: bold; }
-        .quiz-btn { background: #3b82f6; color: white; border: none; padding: 0.8rem 2rem; border-radius: 10px; cursor: pointer; font-size: 1rem; margin-top: 1rem; }
-        .quiz-btn:hover { background: #2563eb; }
+        /* ===== QUIZ ===== */
+        .quiz-question {
+            font-size: 1.15rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+            font-weight: 500;
+            padding: 1.25rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+        }
+        .quiz-question .blank {
+            color: var(--gold);
+            font-weight: 700;
+            border-bottom: 2px dashed var(--gold);
+            padding: 0 6px;
+        }
+        .quiz-options { display: grid; gap: 0.6rem; }
+        .quiz-option {
+            padding: 0.9rem 1.2rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-align: left;
+            color: var(--text-primary);
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .quiz-option::before {
+            content: attr(data-label);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.06);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+        .quiz-option:hover { border-color: var(--accent); background: rgba(99,102,241,0.06); }
+        .quiz-option:hover::before { background: var(--accent-glow); color: var(--accent-light); }
+        .quiz-option.correct { border-color: var(--green); background: rgba(16,185,129,0.08); color: var(--green-light); }
+        .quiz-option.correct::before { background: rgba(16,185,129,0.2); color: var(--green-light); }
+        .quiz-option.wrong { border-color: var(--red); background: rgba(239,68,68,0.08); color: #fca5a5; }
+        .quiz-option.wrong::before { background: rgba(239,68,68,0.2); color: #fca5a5; }
+        .quiz-score { text-align: center; padding: 2.5rem 1rem; }
+        .quiz-score .score-label { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem; }
+        .quiz-score .score-num {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+        .quiz-score .score-msg { color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.95rem; }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: var(--transition);
+            margin-top: 1.5rem;
+        }
+        .btn-primary:hover { background: #4f46e5; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,0.4); }
 
-        /* Expressions */
-        .expression-item { padding: 1.2rem; background: #0f172a; border-radius: 10px; margin-bottom: 0.8rem; border-left: 4px solid #3b82f6; }
-        .expression-item .en { font-size: 1.1rem; font-weight: bold; color: #e2e8f0; }
-        .expression-item .ko { color: #94a3b8; margin-top: 0.3rem; }
-        .expression-item .usage { color: #67e8f9; font-style: italic; margin-top: 0.5rem; font-size: 0.9rem; }
-        .category-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-        .category-tabs button { padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid #475569; background: none; color: #94a3b8; cursor: pointer; font-size: 0.85rem; transition: all 0.3s; }
-        .category-tabs button:hover, .category-tabs button.active { background: #f59e0b; color: #1e293b; border-color: #f59e0b; }
+        /* ===== EXPRESSIONS ===== */
+        .category-tabs { display: flex; gap: 6px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .category-tabs button {
+            padding: 0.45rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 500;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .category-tabs button:hover { border-color: var(--accent); color: var(--text-secondary); }
+        .category-tabs button.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .expression-item {
+            padding: 1.2rem 1.4rem;
+            background: rgba(255,255,255,0.02);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.6rem;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .expression-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--accent), var(--accent-light));
+            border-radius: 0 2px 2px 0;
+        }
+        .expression-item:hover { border-color: var(--border-hover); background: rgba(255,255,255,0.04); }
+        .expression-item .en { font-size: 1.05rem; font-weight: 600; color: var(--text-primary); }
+        .expression-item .ko { color: var(--text-secondary); margin-top: 0.3rem; font-size: 0.9rem; }
+        .expression-item .usage {
+            display: inline-block;
+            margin-top: 0.6rem;
+            font-size: 0.78rem;
+            color: var(--accent-light);
+            background: var(--accent-glow);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-weight: 500;
+        }
 
-        /* Grammar */
-        .grammar-rule { margin-bottom: 1rem; }
-        .grammar-rule .rule-title { color: #f59e0b; font-weight: bold; font-size: 1.1rem; }
-        .grammar-rule .rule-desc { color: #cbd5e1; margin: 0.5rem 0; line-height: 1.6; }
-        .example-box { background: #0f172a; padding: 1rem; border-radius: 8px; margin: 0.5rem 0; border-left: 3px solid #22c55e; }
-        .example-box .correct-ex { color: #4ade80; }
-        .example-box .wrong-ex { color: #f87171; text-decoration: line-through; }
+        /* ===== GRAMMAR ===== */
+        .grammar-rule {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .grammar-rule:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .grammar-rule .rule-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        .grammar-rule .rule-desc {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+        .grammar-rule .rule-desc b { color: var(--text-primary); font-weight: 600; }
+        .example-box {
+            background: rgba(255,255,255,0.03);
+            padding: 1rem 1.2rem;
+            border-radius: var(--radius-xs);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .example-box .correct-ex {
+            color: var(--green-light);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        .example-box .wrong-ex {
+            color: #fca5a5;
+            text-decoration: line-through;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
 
-        /* Typing */
-        .typing-area { margin-top: 1rem; }
-        .typing-prompt { font-size: 1.2rem; color: #f59e0b; margin-bottom: 1rem; padding: 1rem; background: #0f172a; border-radius: 10px; line-height: 1.8; }
-        .typing-input { width: 100%; padding: 1rem; border-radius: 10px; border: 2px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 1rem; resize: none; min-height: 60px; }
-        .typing-input:focus { outline: none; border-color: #3b82f6; }
-        .typing-result { margin-top: 1rem; padding: 1rem; border-radius: 10px; display: none; }
+        /* ===== TYPING ===== */
+        .typing-area { margin-top: 0.5rem; }
+        .typing-prompt {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 1.2rem;
+            padding: 1.25rem 1.5rem;
+            background: rgba(245, 158, 11, 0.06);
+            border-radius: var(--radius-sm);
+            line-height: 1.7;
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            font-weight: 500;
+        }
+        .typing-prompt strong { color: var(--gold); font-weight: 600; }
+        .typing-input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.03);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .typing-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+        .typing-input::placeholder { color: var(--text-muted); }
+        .typing-btns { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+        .typing-result { margin-top: 0.75rem; padding: 1rem 1.2rem; border-radius: var(--radius-sm); display: none; font-weight: 500; }
         .typing-result.show { display: block; }
-        .typing-result.success { background: #052e16; border: 1px solid #22c55e; }
-        .typing-result.fail { background: #350a0a; border: 1px solid #ef4444; }
-        .check-btn { background: #22c55e; color: white; border: none; padding: 0.7rem 2rem; border-radius: 10px; cursor: pointer; font-size: 1rem; margin-top: 0.8rem; }
-        .check-btn:hover { background: #16a34a; }
-        .skip-btn { background: #475569; color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 10px; cursor: pointer; font-size: 1rem; margin-top: 0.8rem; margin-left: 0.5rem; }
+        .typing-result.success { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.3); color: var(--green-light); }
+        .typing-result.fail { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+        .typing-result strong { color: var(--text-primary); }
 
-        /* Welcome */
-        .welcome { text-align: center; padding: 3rem 1rem; }
-        .welcome h2 { font-size: 2rem; color: #3b82f6; margin-bottom: 1rem; }
-        .welcome p { color: #94a3b8; font-size: 1.1rem; margin-bottom: 2rem; }
-        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 2rem; }
-        .feature-card { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; cursor: pointer; transition: all 0.3s; text-align: center; }
-        .feature-card:hover { border-color: #3b82f6; transform: translateY(-4px); }
-        .feature-card .icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
-        .feature-card h3 { color: #e2e8f0; margin-bottom: 0.5rem; }
-        .feature-card p { color: #94a3b8; font-size: 0.85rem; }
+        .btn-check {
+            background: var(--green);
+            color: white;
+            border: none;
+            padding: 0.65rem 1.5rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .btn-check:hover { background: #059669; }
+        .btn-ghost {
+            background: rgba(255,255,255,0.06);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            padding: 0.65rem 1.5rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .btn-ghost:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
 
-        @media (max-width: 600px) {
-            nav { flex-direction: column; gap: 1rem; }
-            .flashcard { height: 220px; }
-            .flashcard-front .word { font-size: 1.6rem; }
+        /* ===== WELCOME / HOME ===== */
+        .hero {
+            text-align: center;
+            padding: 4rem 1rem 3rem;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--accent-glow);
+            color: var(--accent-light);
+            padding: 0.35rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(99,102,241,0.2);
+        }
+        .hero h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto 3rem;
+            line-height: 1.6;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1rem;
+        }
+        .feature-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            border-radius: var(--radius);
+            padding: 1.75rem 1.25rem;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .feature-card:hover { border-color: var(--border-hover); transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .feature-card:hover::after { opacity: 1; }
+        .feature-card .icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+        .feature-card h3 { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.3rem; }
+        .feature-card p { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .nav-inner { height: auto; flex-direction: column; gap: 0.75rem; padding: 0.75rem 0; }
+            nav { padding: 0 1rem; }
+            .nav-links { gap: 2px; }
+            .nav-links button { padding: 0.4rem 0.7rem; font-size: 0.8rem; }
+            main { padding: 1.5rem 1rem 3rem; }
+            .hero { padding: 2rem 0.5rem; }
+            .hero h2 { font-size: 1.75rem; }
+            .flashcard { height: 230px; }
+            .flashcard-front .word { font-size: 1.8rem; }
+            .card { padding: 1.5rem; }
+            .feature-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
 <body>
     <nav>
-        <h1>English<span>777</span></h1>
-        <div class="nav-links">
-            <button class="active" onclick="showSection('home')">홈</button>
-            <button onclick="showSection('vocab')">단어장</button>
-            <button onclick="showSection('quiz')">퀴즈</button>
-            <button onclick="showSection('expressions')">표현</button>
-            <button onclick="showSection('grammar')">문법</button>
-            <button onclick="showSection('typing')">받아쓰기</button>
+        <div class="nav-inner">
+            <div class="logo" onclick="showSection('home')">
+                <div class="logo-icon">E7</div>
+                <div class="logo-text">English<span>777</span></div>
+            </div>
+            <div class="nav-links">
+                <button class="active" onclick="showSection('home')">홈</button>
+                <button onclick="showSection('vocab')">단어장</button>
+                <button onclick="showSection('quiz')">퀴즈</button>
+                <button onclick="showSection('expressions')">표현</button>
+                <button onclick="showSection('grammar')">문법</button>
+                <button onclick="showSection('typing')">받아쓰기</button>
+            </div>
         </div>
     </nav>
 
     <main>
         <!-- Home -->
         <div id="home" class="section active">
-            <div class="welcome">
-                <h2>English777에 오신 것을 환영합니다!</h2>
-                <p>매일 조금씩, 영어 실력을 키워보세요.</p>
+            <div class="hero">
+                <div class="hero-badge">Smart English Learning</div>
+                <h2>영어, 매일 조금씩<br>확실하게 성장하세요</h2>
+                <p>플래시카드, 퀴즈, 받아쓰기까지 — 체계적인 학습 도구로 영어 실력을 키워보세요.</p>
                 <div class="feature-grid">
                     <div class="feature-card" onclick="showSection('vocab')">
-                        <div class="icon">📚</div>
+                        <span class="icon">📚</span>
                         <h3>단어장</h3>
-                        <p>플래시카드로 필수 단어 학습</p>
+                        <p>플래시카드로 필수 단어 암기</p>
                     </div>
                     <div class="feature-card" onclick="showSection('quiz')">
-                        <div class="icon">✏️</div>
+                        <span class="icon">✏️</span>
                         <h3>퀴즈</h3>
-                        <p>빈칸 채우기로 실력 테스트</p>
+                        <p>빈칸 채우기 실력 테스트</p>
                     </div>
                     <div class="feature-card" onclick="showSection('expressions')">
-                        <div class="icon">💬</div>
+                        <span class="icon">💬</span>
                         <h3>일상 표현</h3>
                         <p>원어민이 자주 쓰는 표현</p>
                     </div>
                     <div class="feature-card" onclick="showSection('grammar')">
-                        <div class="icon">📖</div>
+                        <span class="icon">📖</span>
                         <h3>문법</h3>
                         <p>핵심 영문법 정리</p>
                     </div>
                     <div class="feature-card" onclick="showSection('typing')">
-                        <div class="icon">⌨️</div>
+                        <span class="icon">⌨️</span>
                         <h3>받아쓰기</h3>
-                        <p>문장을 직접 타이핑하며 연습</p>
+                        <p>문장을 직접 타이핑 연습</p>
                     </div>
                 </div>
             </div>
@@ -156,13 +676,22 @@
         <!-- Vocabulary Flashcards -->
         <div id="vocab" class="section">
             <div class="card">
-                <h2>단어 플래시카드</h2>
-                <p style="color:#94a3b8; margin-bottom:1rem;">카드를 클릭하면 뜻이 보입니다</p>
+                <div class="card-header">
+                    <div class="card-header-icon blue">📚</div>
+                    <div class="card-header-text">
+                        <h2>단어 플래시카드</h2>
+                        <p>카드를 클릭하면 뜻이 보입니다</p>
+                    </div>
+                </div>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" id="vocab-progress-bar"></div>
+                </div>
                 <div class="flashcard-container">
                     <div class="flashcard" id="flashcard" onclick="flipCard()">
                         <div class="flashcard-front">
                             <div class="word" id="fc-word"></div>
                             <div class="phonetic" id="fc-phonetic"></div>
+                            <div class="tap-hint">tap to flip</div>
                         </div>
                         <div class="flashcard-back">
                             <div class="meaning" id="fc-meaning"></div>
@@ -171,26 +700,36 @@
                     </div>
                 </div>
                 <div class="card-nav">
-                    <button class="btn-prev" onclick="prevCard()">◀ 이전</button>
-                    <button class="btn-next" onclick="nextCard()">다음 ▶</button>
+                    <button class="btn-prev" onclick="prevCard()">&#8592; 이전</button>
+                    <button class="btn-next" onclick="nextCard()">다음 &#8594;</button>
                 </div>
-                <div class="progress" id="card-progress"></div>
+                <div class="progress-text" id="card-progress"></div>
             </div>
         </div>
 
         <!-- Quiz -->
         <div id="quiz" class="section">
             <div class="card">
-                <h2>영어 퀴즈</h2>
+                <div class="card-header">
+                    <div class="card-header-icon gold">✏️</div>
+                    <div class="card-header-text">
+                        <h2>영어 퀴즈</h2>
+                        <p>빈칸에 알맞은 단어를 선택하세요</p>
+                    </div>
+                </div>
                 <div id="quiz-container">
-                    <div id="quiz-progress" class="progress" style="margin-bottom:1rem;"></div>
+                    <div class="progress-bar-wrap">
+                        <div class="progress-bar-fill" id="quiz-progress-bar"></div>
+                    </div>
+                    <div class="progress-text" id="quiz-progress" style="margin-bottom:1.25rem;"></div>
                     <div class="quiz-question" id="quiz-question"></div>
                     <div class="quiz-options" id="quiz-options"></div>
                 </div>
                 <div id="quiz-result" class="quiz-score" style="display:none;">
-                    <p style="color:#94a3b8;">최종 점수</p>
+                    <div class="score-label">최종 점수</div>
                     <div class="score-num" id="final-score"></div>
-                    <button class="quiz-btn" onclick="startQuiz()">다시 풀기</button>
+                    <div class="score-msg" id="score-msg"></div>
+                    <button class="btn-primary" onclick="startQuiz()">다시 풀기</button>
                 </div>
             </div>
         </div>
@@ -198,7 +737,13 @@
         <!-- Expressions -->
         <div id="expressions" class="section">
             <div class="card">
-                <h2>일상 영어 표현</h2>
+                <div class="card-header">
+                    <div class="card-header-icon pink">💬</div>
+                    <div class="card-header-text">
+                        <h2>일상 영어 표현</h2>
+                        <p>상황별 필수 영어 표현 모음</p>
+                    </div>
+                </div>
                 <div class="category-tabs" id="expr-tabs"></div>
                 <div id="expr-list"></div>
             </div>
@@ -207,7 +752,13 @@
         <!-- Grammar -->
         <div id="grammar" class="section">
             <div class="card">
-                <h2>핵심 영문법</h2>
+                <div class="card-header">
+                    <div class="card-header-icon green">📖</div>
+                    <div class="card-header-text">
+                        <h2>핵심 영문법</h2>
+                        <p>꼭 알아야 할 영문법 규칙</p>
+                    </div>
+                </div>
                 <div id="grammar-content"></div>
             </div>
         </div>
@@ -215,21 +766,31 @@
         <!-- Typing Practice -->
         <div id="typing" class="section">
             <div class="card">
-                <h2>받아쓰기 연습</h2>
-                <p style="color:#94a3b8; margin-bottom:1rem;">한국어 뜻을 보고 영어 문장을 입력하세요</p>
+                <div class="card-header">
+                    <div class="card-header-icon blue">⌨️</div>
+                    <div class="card-header-text">
+                        <h2>받아쓰기 연습</h2>
+                        <p>한국어 뜻을 보고 영어 문장을 입력하세요</p>
+                    </div>
+                </div>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" id="typing-progress-bar"></div>
+                </div>
                 <div class="typing-area">
                     <div class="typing-prompt" id="typing-prompt"></div>
-                    <input type="text" class="typing-input" id="typing-input" placeholder="영어 문장을 입력하세요..." onkeydown="if(event.key==='Enter')checkTyping()">
-                    <div>
-                        <button class="check-btn" onclick="checkTyping()">확인</button>
-                        <button class="skip-btn" onclick="nextTyping()">건너뛰기</button>
+                    <input type="text" class="typing-input" id="typing-input" placeholder="영어 문장을 입력하세요..." autocomplete="off" onkeydown="if(event.key==='Enter')checkTyping()">
+                    <div class="typing-btns">
+                        <button class="btn-check" onclick="checkTyping()">확인</button>
+                        <button class="btn-ghost" onclick="nextTyping()">건너뛰기</button>
                     </div>
                     <div class="typing-result" id="typing-result"></div>
-                    <div class="progress" id="typing-progress" style="margin-top:1rem;"></div>
+                    <div class="progress-text" id="typing-progress" style="margin-top:0.75rem;"></div>
                 </div>
             </div>
         </div>
     </main>
+
+    <footer>English777 &mdash; Smart English Learning Platform</footer>
 
     <script>
         // ===== DATA =====
@@ -387,6 +948,7 @@
             document.getElementById('fc-example').textContent = c.example;
             document.getElementById('flashcard').classList.remove('flipped');
             document.getElementById('card-progress').textContent = `${currentCard + 1} / ${vocabData.length}`;
+            document.getElementById('vocab-progress-bar').style.width = `${((currentCard + 1) / vocabData.length) * 100}%`;
         }
         function flipCard() { document.getElementById('flashcard').classList.toggle('flipped'); }
         function nextCard() { currentCard = (currentCard + 1) % vocabData.length; loadCard(); }
@@ -402,13 +964,17 @@
         function loadQuiz() {
             quizAnswered = false;
             const q = quizData[currentQuiz];
+            const pct = ((currentQuiz) / quizData.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
             document.getElementById('quiz-progress').textContent = `문제 ${currentQuiz + 1} / ${quizData.length}`;
             document.getElementById('quiz-question').innerHTML = q.question.replace('___', '<span class="blank">______</span>');
             const opts = document.getElementById('quiz-options');
             opts.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
             q.options.forEach((opt, i) => {
                 const btn = document.createElement('button');
                 btn.className = 'quiz-option';
+                btn.setAttribute('data-label', labels[i]);
                 btn.textContent = opt;
                 btn.onclick = () => selectAnswer(i);
                 opts.appendChild(btn);
@@ -432,6 +998,13 @@
             document.getElementById('quiz-container').style.display = 'none';
             document.getElementById('quiz-result').style.display = 'block';
             document.getElementById('final-score').textContent = `${quizScore} / ${quizData.length}`;
+            const pct = (quizScore / quizData.length) * 100;
+            let msg = '';
+            if (pct === 100) msg = 'Perfect! 완벽합니다!';
+            else if (pct >= 80) msg = 'Great job! 훌륭해요!';
+            else if (pct >= 60) msg = 'Good effort! 잘하고 있어요!';
+            else msg = 'Keep practicing! 더 연습해봐요!';
+            document.getElementById('score-msg').textContent = msg;
         }
 
         // ===== EXPRESSIONS =====
@@ -465,16 +1038,18 @@
                     <div class="rule-title">${g.title}</div>
                     <div class="rule-desc">${g.desc}</div>
                     <div class="example-box">
-                        <div class="correct-ex">&#10003; ${g.correct}</div>
-                        <div class="wrong-ex">&#10007; ${g.wrong}</div>
+                        <div class="correct-ex"><span>&#10003;</span> ${g.correct}</div>
+                        <div class="wrong-ex"><span>&#10007;</span> ${g.wrong}</div>
                     </div>
-                </div><br>`;
+                </div>`;
             });
         }
 
         // ===== TYPING =====
         function loadTyping() {
             currentTyping = 0; typingScore = 0;
+            document.getElementById('typing-input').style.display = '';
+            document.querySelector('.typing-btns').style.display = '';
             showTypingSentence();
         }
         function showTypingSentence() {
@@ -484,6 +1059,7 @@
             document.getElementById('typing-result').className = 'typing-result';
             document.getElementById('typing-result').innerHTML = '';
             document.getElementById('typing-progress').textContent = `${currentTyping + 1} / ${typingSentences.length}`;
+            document.getElementById('typing-progress-bar').style.width = `${((currentTyping) / typingSentences.length) * 100}%`;
             document.getElementById('typing-input').focus();
         }
         function checkTyping() {
@@ -494,11 +1070,10 @@
             if (input.toLowerCase() === s.en.toLowerCase()) {
                 typingScore++;
                 result.className = 'typing-result show success';
-                result.innerHTML = `<span style="color:#4ade80;">&#10003; 정답입니다!</span>`;
+                result.innerHTML = `&#10003; 정답입니다!`;
             } else {
                 result.className = 'typing-result show fail';
-                result.innerHTML = `<span style="color:#f87171;">&#10007; 오답!</span><br>
-                    <span style="color:#94a3b8;">정답: </span><strong>${s.en}</strong>`;
+                result.innerHTML = `&#10007; 오답! &nbsp; 정답: <strong>${s.en}</strong>`;
             }
             setTimeout(() => nextTyping(), 2000);
         }
@@ -507,9 +1082,12 @@
             if (currentTyping < typingSentences.length) {
                 showTypingSentence();
             } else {
+                document.getElementById('typing-progress-bar').style.width = '100%';
                 document.getElementById('typing-prompt').innerHTML = `<strong>완료!</strong> ${typingScore} / ${typingSentences.length} 정답`;
                 document.getElementById('typing-input').style.display = 'none';
+                document.querySelector('.typing-btns').style.display = 'none';
                 document.getElementById('typing-result').className = 'typing-result';
+                document.getElementById('typing-progress').textContent = '';
             }
         }
 
